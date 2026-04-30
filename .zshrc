@@ -91,7 +91,7 @@ export PATH="$HOME/go/bin:$PATH"
 # asdf completions
 autoload -U compinit
 compinit
-source <(asdf completion zsh)
+() { source <(asdf completion zsh) } 2>/dev/null
 
 # --- asdf init (robust) ---
 # Pick the first asdf.sh that exists (git clone, apt, or brew paths)
