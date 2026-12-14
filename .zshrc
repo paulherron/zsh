@@ -10,12 +10,12 @@ fi
 # Map (deactivated) caps lock to F18 (for Vim etc.)
 # This used to be F19 but the IntelliJ Vim plugin wouldn't
 # pick up function keys that high
-xmodmap -e "keycode 66 = F8"
+#xmodmap -e "keycode 66 = F8"
 
-source ~/.profile
-source ~/.zsh/completion.zsh
-source ~/.zsh/termsupport.zsh
-source ~/.zsh/.aliases
+[[ -r ~/.profile ]] && source ~/.profile
+[[ -r ~/.zsh/completion.zsh ]] && source ~/.zsh/completion.zsh
+[[ -r ~/.zsh/termsupport.zsh ]] && source ~/.zsh/termsupport.zsh
+[[ -r ~/.zsh/.aliases ]] && source ~/.zsh/.aliases
 
 setopt complete_aliases
 
@@ -30,11 +30,9 @@ setopt appendhistory extendedglob
 unsetopt NOMATCH
 
 g() {
-  local dir
-  dir=$(find ~/Projects/wirelesslogic -mindepth 1 -maxdepth 1 -type d -printf "%P\n" \
-    | sort -u \
-    | fzf -q "$1") &&
-  cd ~/Projects/wirelesslogic/"$dir"
+	local dir
+	dir=$(print -l ~/Projects/wirelesslogic/*(/N:t) | sort -u | fzf -q "$1") &&
+	cd ~/Projects/wirelesslogic/"$dir"
 }
 
 #kn="kubectl config set-context $(kubectl config current-context) --namespace"
@@ -76,8 +74,12 @@ PROMPT='$host_color%m%{$reset_color%}:%c %{$fg[green]%}%n%{$fg[blue]%} %T%{$rese
 
 precmd () {
 	if [ -n "$TMUX" ]; then
-		tmux set-window-option -q window-status-format "#I: ${PWD##/*/}"
-		tmux set-window-option -q window-status-current-format "#I: ${PWD##/*/}"
+		# rename-window turns automatic-rename off for that window; unlike allow-rename,
+		# tmux-resurrect saves and restores it, so manual names survive a reboot
+		local label="${PWD##/*/}"
+		[ "$(tmux show-window-options -t "$TMUX_PANE" -v automatic-rename)" = off ] && label="#W"
+		tmux set-window-option -t "$TMUX_PANE" -q window-status-format "#I: $label"
+		tmux set-window-option -t "$TMUX_PANE" -q window-status-current-format "#I: $label"
 	fi
 }
 
@@ -121,3 +123,12 @@ done
 
 #[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
+export PATH=/Users/paulh/Projects/wirelesslogic/simpro-k8s-helm/bin:$PATH
+/Users/paulh/Projects/wirelesslogic/simpro-k8s-helm/cluster-bin/k8s-switch --shell-init >/tmp/k8s-switch.87625 && source /tmp/k8s-switch.87625 && rm -f /tmp/k8s-switch.87625
+export PATH="/opt/homebrew/opt/node@24/bin:$PATH"
+export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
+
+export PATH="/Users/paulh/.local/bin:$PATH"
+export ANTHROPIC_MODEL=opus
+
+export NODE_EXTRA_CA_CERTS=~/certs/wl-local-internal-ca.pem
