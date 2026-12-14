@@ -59,6 +59,10 @@ alias stnd="assume nebula-dev/euw2-dev-administrator-access --chain arn:aws:iam:
 alias stnp="assume nebula-prod/euw2-prod-administrator-access --chain arn:aws:iam::412511580548:role/euw2-prod-terraform-squad --export"
 
 # Other 'big' aliases
+alias C="claude"
+# Claude Code against the local Ollama model (qwen-local); every model tier is mapped to it so nothing reaches Anthropic.
+# MCP servers are off because their tool definitions inflate the first prompt ~4x, which takes minutes to prefill locally.
+alias CL='ANTHROPIC_BASE_URL=http://localhost:11434 ANTHROPIC_AUTH_TOKEN=ollama ANTHROPIC_API_KEY= ANTHROPIC_MODEL=qwen-local ANTHROPIC_DEFAULT_OPUS_MODEL=qwen-local ANTHROPIC_DEFAULT_SONNET_MODEL=qwen-local ANTHROPIC_DEFAULT_HAIKU_MODEL=qwen-local CLAUDE_CODE_SUBAGENT_MODEL=qwen-local CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 CLAUDE_CODE_MAX_CONTEXT_TOKENS=65536 ENABLE_CLAUDEAI_MCP_SERVERS=false claude --strict-mcp-config'
 alias gw="./gradlew"
 alias xm='xmodmap -e "keycode 66 = F8"'
 alias ac="vim ~/.aws/config"
@@ -88,7 +92,8 @@ alias apn="export AWS_PROFILE=wl-nebula-dev-administrator"
 alias api="export AWS_PROFILE=euw2-prod-identity-center-admin"
 alias app="export AWS_PROFILE=euw2-dev-platform-admin"
 alias asl="aws sso login"
-alias assume='source $(asdf which assume)'
+# granted is installed via homebrew: upstream publishes no darwin asdf release
+alias assume='source /opt/homebrew/bin/assume'
 
 #alias gpga="eval $(gpg-agent --daemon)"
 
